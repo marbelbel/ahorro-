@@ -1,0 +1,44 @@
+
+name: Ahorra+ Android Build
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Preparar Gradle
+        run: chmod +x gradlew
+
+      - name: Comprobar proyecto
+        run: ./gradlew test
+
+      - name: Compilar APK
+        run: ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ahorra-Plus-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
+          
